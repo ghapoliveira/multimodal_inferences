@@ -24,7 +24,7 @@ _root = find_project_root(Path.cwd())
 if str(_root) not in sys.path:
     sys.path.append(str(_root))
 
-from config import EEG_DIR, BEHAV_DIR, conditions, TRIGGER_MAP, ITEMS_TO_DROP, BAD_SUBJ
+from config import EEG_DIR, BEHAV_DIR, conditions, TRIGGER_MAP, ITEMS_TO_DROP, BAD_SUBJ, in_sample
 
 mne.set_log_level("error")
 
@@ -66,7 +66,7 @@ def load_evokeds(config, verbose=False):
 
     # Load per-subject evoked files for one pipeline, grouped by condition.
     data_files = list(EEG_DIR.glob(pipeline_glob(config, f"*{config['suffix']}")))
-    data_files = natsorted([str(f) for f in data_files])
+    data_files = natsorted([str(f) for f in data_files if in_sample(f)])  # dissertation sample only
 
     evokeds, ids = {}, {}
     for c in conditions:

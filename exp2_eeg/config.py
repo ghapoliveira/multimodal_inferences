@@ -1,4 +1,5 @@
 # config.py
+import re
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parent
@@ -28,3 +29,11 @@ ITEMS_TO_DROP = [2, 61, 62]
 
 # Participants excluded from group analyses (too few trials for a stable ERP)
 BAD_SUBJ = ['participant_3']
+
+# Dissertation sample: participants 1-29. Participants 30-39 were recorded later, for the article
+# (branch main); their folders may also be in data/eeg/, so every analysis loader skips them here.
+SAMPLE = range(1, 30)
+
+def in_sample(path):
+    m = re.search(r"participant_(\d+)", str(path))
+    return bool(m) and int(m.group(1)) in SAMPLE
