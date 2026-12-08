@@ -2,7 +2,7 @@
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parent
-REPO_ROOT = REPO_ROOT = PROJECT_ROOT.parent
+REPO_ROOT = PROJECT_ROOT.parent
 
 # Core directories
 EEG_DIR = PROJECT_ROOT / 'data' / 'eeg'
@@ -12,7 +12,10 @@ STIMULI_FILE = REPO_ROOT / 'exp1_norming' / 'results' / 'analysis_ph' / 'targets
 # Experimental conditions
 conditions = ['ConditionA', 'ConditionB', 'ConditionC']
 
-# Behavioral TrigCode -> E-Prime and EEG trigger code correspondence 
+# E-Prime TrigCode -> MNE event code.
+# E-Prime sends 64/160/112/32 on the parallel port; the BrainVision recorder logs them on its response
+# lines as 'R  4', 'R 10', 'R  7' and 'R  2' (the code divided by 16), and mne.events_from_annotations
+# turns those into 1004, 1010, 1007 and 1002 (1000 + the response number).
 TRIGGER_MAP = {
     64:  1004,  # ConditionA
     160: 1010,  # ConditionB

@@ -42,7 +42,7 @@ exp2_eeg/
 │   └── grand_averages.ipynb        grand averages + diff waves for all 3 configs
 │
 ├── data/                           
-│   ├── behavioral/                 full_merged_data.csv, behavioral.xlsx
+│   ├── behavioral/                 full_merged_data.csv (E-Prime export), behavioral_data.xlsx
 │   ├── eeg/participant_N/          raw .vhdr/.eeg/.vmrk + per-participant derivatives
 │ 
 ├── eprime/
@@ -63,7 +63,7 @@ exp2_eeg/
 │   ├── 2_removing_artifacts.ipynb  EEG↔E-Prime sync (exact block match against the real trials; non-condition
 │   │                               markers ignored, extra edge triggers trimmed), ICA (random_state=42) +
 │   │                               AutoReject (random_state=42); EOG proxies Fp1/Fp2/F7/F8
-│   ├── 3_segmenting_epochs.ipynb   epochs (−0.2–1.0 s, baseline (None,0)), AutoReject applied, adds item metadata
+│   ├── 3_segmenting_epochs.ipynb   epochs (−0.2–1.0 s, baseline (None,0)), ICA (from notebook 2) + AutoReject, adds item metadata
 │   │                               can be run to check baseline (requires parameter switch)
 │   ├── 4_averaging.ipynb           per-condition evokeds + difference waves
 │   │                               can be run to check baseline and to remove specific trial items (requires parameter switch)
@@ -120,25 +120,26 @@ Reads raw EEG from `data/eeg/participant_N/`, writes per-participant evokeds. It
 **4. Analysis** (from `analysis/`):
 
 ``` bash
-jupyter run grand_averages.ipynb                      # grand averages + diff waves
-jupyter run statistics/cluster_based/cluster_based.ipynb   # permutation test (seed=42)
+jupyter execute grand_averages.ipynb                  # grand averages + diff waves
+jupyter execute statistics/cluster_based/cluster_based.ipynb   # permutation test (seed=42)
 Rscript behavioral_stats.r                            # comprehension accuracy
-# rERP: see statistics/rERP/ (prepare_rERP.ipynb -> rERP.jl -> plot_rERP.r)
+# rERP (from statistics/rERP/): prepare_rERP.ipynb -> do_RERP.jl (uses rERP.jl)
+#   -> do_plot_emojis.r and density.R (both use plot_rERP.r)
 ```
 
 ## Notes
 
-> Reproducibility: ICA and AutoReject use `random_state=42`; the cluster permutation test uses `seed=42` with 50,000 permutations. The EOG proxies for ICA are the frontal channels Fp1/Fp2/F7/F8 (no dedicated EOG electrodes), with a threshold that steps down until ≥2 components are flagged (Aaron Newman's procedure — https://neuraldatascience.io/). Subject exclusions live in `config.py` (`BAD_SUBJ`), and the loaders assert the expected participant count so a missing or duplicated subject is a hard error, not a silently shifted average.
+> Reproducibility: ICA and AutoReject use `random_state=42`; the cluster permutation test uses `seed=42` with 50,000 permutations. The EOG proxies for ICA are the frontal channels Fp1/Fp2/F7/F8 (no dedicated EOG electrodes), with a threshold that steps down until ≥2 components are flagged (Aaron Newman's procedure — https://neuraldatascience.io/). Subject exclusions live in `config.py` (`BAD_SUBJ`), and `grand_averages.ipynb` can print, for each pipeline and condition, the files it loads (`show_files = True`), so a missing or duplicated participant can be spotted before averaging.
 
 > create_lists_eeg.py: the Fillers had a tag inconsistency (the tag ESC — school — was sometimes written ESCOLA). This did not cause any major ordering problems, but this was fixed for the published script.
 
-> Participants: Participants 10 and 29 started late, so they contribute fewer epochs. The training (practice) trial sends no trigger. Participant 1's session was restarted after their first trial: the recording has one extra Condition B trigger before the real sequence, which is trimmed during sync and excluded during segmentation. Additionally, Participant 3, who was removed during preprocessing, contributes to the E-Prime stats (so the count is 29, and not 30).
+> Participants: Participants 10 and 29 started late, so they contribute fewer epochs. The training (practice) trial sends no trigger. Participant 1's session was restarted after their first trial: the recording has one extra Condition B trigger before the real sequence, which is trimmed during sync and excluded during segmentation. Additionally, Participant 3 was excluded from the EEG analyses (too few clean trials) but is kept in the behavioral (E-Prime) statistics, which therefore include 29 participants, against 28 in the EEG analyses.
 
 > AI assistance: The development of the scripts in this repository was AI-assisted (Google Gemini and Claude).
 
 ## Credits
 
-The pipeline, from preprocessing to the cluster-based analysis follows closely Aaron Newman's procedure (described in https://neuraldatascience.io/). We also used his environment (neural_data_science) and inherited some of his comments (such as "# reduce extraneous MNE output").
+The pipeline, from preprocessing to the cluster-based analysis, closely follows Aaron Newman's procedure (described in https://neuraldatascience.io/). We also used his environment (neural_data_science) and inherited some of his comments (such as "# reduce extraneous MNE output").
 
 The rERP analysis, on the other hand, comes from Christoph Aurnhammer (https://github.com/caurnhammer/psyp23rerps)
 
@@ -148,5 +149,5 @@ This repository includes the group-level results (grand averages, cluster and rE
 
 ## Changelog
 
-- **v1.0.1** — Corrected dissertation PDF (citation and reference fixes, kΩ unit; content unchanged). Sync in `2_removing_artifacts.ipynb` rewritten: it compares the EEG only with the real trials (the training row has no trigger), requires an exact and unique match, ignores non-condition markers and trims extra triggers at the edges. Trial windows and BAD periods were verified to be identical to v1.0.0 for every participant, so preprocessing results are unchanged. Comments about the training trigger corrected in notebooks 2 and 3; the printed ICA z-threshold now shows the value actually used.
+- **v1.0.1** — Corrected dissertation PDF (citation and reference fixes, kΩ unit; content unchanged). Sync in `2_removing_artifacts.ipynb` rewritten: it compares the EEG only with the real trials (the training row has no trigger), requires an exact and unique match, ignores non-condition markers and trims extra triggers at the edges. Trial windows and BAD periods were verified to be identical to v1.0.0 for every participant, so preprocessing results are unchanged. Comments about the training trigger corrected in notebooks 2 and 3; the printed ICA z-threshold now shows the value actually used. Notebook 3 now aligns events with the same exact, unique block match as notebook 2 (it previously accepted a 99% match; every participant already matched at 100%, with the same offsets). Comments clarified (trial timing in notebook 2, trigger codes in `config.py`); README corrections.
 - **v1.0.0** — Code as used in the dissertation (Aug 2026).

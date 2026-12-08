@@ -47,6 +47,6 @@ This repository includes the group-level results and materials for both experime
 
 ## Credits
 
-The EEG preprocessing and cluster analysis follow Aaron Newman's procedure (https://neuraldatascience.io/) and uses his environment. The rERP analysis adapts Christoph Aurnhammer's code (https://github.com/caurnhammer/psyp23rerps).
+The EEG preprocessing and cluster analysis follow Aaron Newman's procedure (https://neuraldatascience.io/) and use his environment. The rERP analysis adapts Christoph Aurnhammer's code (https://github.com/caurnhammer/psyp23rerps).
 
 >Note: Script development was AI-assisted (Google Gemini and Claude).
