@@ -1,6 +1,6 @@
 # Experiment 2 — EEG study (sentence–emoji bridging)
 
-> **Versions.** The code exactly as used in the dissertation is release **v1.0.0** (a corrected PDF is attached to that release). `main` contains ongoing work for the article (participants 30–39 added; see the Changelog at the end).
+> **Versions.** Release **v1.0.0** is the code as used in the dissertation; **v1.0.1** (branch `dissertation`) adds the corrected PDF, corrected comments and a more robust sync, with identical results. `main` contains ongoing work for the article (participants 30–39 added; see the Changelog at the end).
 
 Rapid Serial Visual Presentation (RSVP) EEG experiment on bridging inferences between text and emojis. The 120 target items are the subset selected in Experiment 1 (`../exp1_norming`), interleaved with 120 fillers and presented in E-Prime while EEG was recorded. This directory holds the experiment, the preprocessing pipeline, and two statistical analyses: a Spatio-temporal Cluster-based Permutation Test and a regression-ERP (rERP). It also contains all the plots and pictures presented in the Dissertation (Chapter 4).
 
