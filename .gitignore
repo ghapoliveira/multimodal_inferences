@@ -48,6 +48,11 @@ _freeze/
 *.fls
 *.fdb_latexmk
 
+#  Local backups and E-Prime generated files
+
+exp2_eeg/preprocessing/_backups/
+exp2_eeg/eprime/*.ebs3
+
 #  Python / Jupyter
 
 __pycache__/
