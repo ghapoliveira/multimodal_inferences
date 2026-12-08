@@ -1,5 +1,7 @@
 # Experiment 2 — EEG study (sentence–emoji bridging)
 
+> **Versions.** Release **v1.0.0** is the code as used in the dissertation. **v1.0.1** adds the corrected dissertation PDF, corrected code comments and a more robust EEG–E-Prime sync (identical preprocessing results for all participants). See the Changelog at the end.
+
 Rapid Serial Visual Presentation (RSVP) EEG experiment on bridging inferences between text and emojis. The 120 target items are the subset selected in Experiment 1 (`../exp1_norming`), interleaved with 120 fillers and presented in E-Prime while EEG was recorded. This directory holds the experiment, the preprocessing pipeline, and two statistical analyses: a Spatio-temporal Cluster-based Permutation Test and a regression-ERP (rERP). It also contains all the plots and pictures presented in the Dissertation (Chapter 4).
 
 Pipeline can follow two alternative paths by switching parameters in 3_segmenting_epochs.ipynb and/or 4_averaging.ipynb. By switching "IS_BASELINE_CHECK=True" in both scripts, the time before the trigger is epoched and averaged for later analysis (replacing the standard epoching); by switching "ALT_PIPELINE=True" in 4_averaging.ipynb, the items mentioned in the Dissertation (2, 61 and 62) are removed. 3_segmenting_epochs.ipynb attaches item metadata to the EEG data so removing items (or item statistics) is possible later.
@@ -58,7 +60,8 @@ exp2_eeg/
 │
 ├── preprocessing/                  per-participant, papermill-driven
 │   ├── 1_filtering.ipynb           0.1–30 Hz, easycap-M1 montage
-│   ├── 2_removing_artifacts.ipynb  EEG↔E-Prime sync, ICA (random_state=42) +
+│   ├── 2_removing_artifacts.ipynb  EEG↔E-Prime sync (exact block match against the real trials; non-condition
+│   │                               markers ignored, extra edge triggers trimmed), ICA (random_state=42) +
 │   │                               AutoReject (random_state=42); EOG proxies Fp1/Fp2/F7/F8
 │   ├── 3_segmenting_epochs.ipynb   epochs (−0.2–1.0 s, baseline (None,0)), AutoReject applied, adds item metadata
 │   │                               can be run to check baseline (requires parameter switch)
@@ -129,7 +132,7 @@ Rscript behavioral_stats.r                            # comprehension accuracy
 
 > create_lists_eeg.py: the Fillers had a tag inconsistency (the tag ESC — school — was sometimes written ESCOLA). This did not cause any major ordering problems, but this was fixed for the published script.
 
-> Participants: Participants 10 and 29 started late, so they contribute fewer epochs. Additionally, Participant 3, who was removed during preprocessing, contributes to the E-Prime stats (so the count is 29, and not 30).
+> Participants: Participants 10 and 29 started late, so they contribute fewer epochs. The training (practice) trial sends no trigger. Participant 1's session was restarted after their first trial: the recording has one extra Condition B trigger before the real sequence, which is trimmed during sync and excluded during segmentation. Additionally, Participant 3, who was removed during preprocessing, contributes to the E-Prime stats (so the count is 29, and not 30).
 
 > AI assistance: The development of the scripts in this repository was AI-assisted (Google Gemini and Claude).
 
@@ -143,3 +146,7 @@ The rERP analysis, on the other hand, comes from Christoph Aurnhammer (https://g
 
 This repository includes the group-level results (grand averages, cluster and rERP outputs, aggregate demographics) and all materials. Individual-level Experiment 2 data — raw EEG, the E-Prime behavioral export, and per-subject outputs — are not included here. Experiment 1's anonymized norming data is included in ../exp1_norming.
 
+## Changelog
+
+- **v1.0.1** — Corrected dissertation PDF (citation and reference fixes, kΩ unit; content unchanged). Sync in `2_removing_artifacts.ipynb` rewritten: it compares the EEG only with the real trials (the training row has no trigger), requires an exact and unique match, ignores non-condition markers and trims extra triggers at the edges. Trial windows and BAD periods were verified to be identical to v1.0.0 for every participant, so preprocessing results are unchanged. Comments about the training trigger corrected in notebooks 2 and 3; the printed ICA z-threshold now shows the value actually used.
+- **v1.0.0** — Code as used in the dissertation (Aug 2026).

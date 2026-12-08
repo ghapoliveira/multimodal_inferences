@@ -1,4 +1,7 @@
-# Emojis and inferential processes: the neurophysiology of bridging in multimodal settings
+# Emoji and inferential processes: the neurophysiology of bridging in multimodal settings
+Zenodo — DOI: 10.5281/zenodo.22117891
+
+> **Versions.** Release **v1.0.0** is the code as used in the dissertation. **v1.0.1** adds the corrected dissertation PDF, corrected code comments and a more robust EEG–E-Prime sync (identical preprocessing results for all participants).
 
 Research compendium for a master's dissertation (Postgraduate Program in Linguistics, UFRJ) on **bridging inferences between text and emojis**. The project runs in two stages: a behavioral norming study that builds and screens the materials, and an EEG study that measures the neural response to the selected items.
 
@@ -40,7 +43,7 @@ This repository includes the group-level results and materials for both experime
 
 ## Citation
 
-> Pimentel de Oliveira, G. H. A. (2026). *Emojis and inferential processes: the neurophysiology of bridging in multimodal settings* \[Master's dissertation, Universidade Federal do Rio de Janeiro\]. Advisor: Prof. Dr. Marije Soto.
+> Pimentel de Oliveira, G. H. A. (2026). *Emoji and inferential processes: the neurophysiology of bridging in multimodal settings* \[Master's dissertation, Universidade Federal do Rio de Janeiro\]. Advisor: Prof. Dr. Marije Soto.
 
 ## Credits
 
