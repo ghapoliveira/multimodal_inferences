@@ -3,10 +3,16 @@
 # Run from exp2_eeg/analysis/
 #
 # Input
-#  ../data/behavioral/behavioral_data.xlsx   (merged per-trial E-Prime export)
+#  ../data/behavioral/full_merged_data.csv   (merged E-Prime export, all participants)
+#  ../materials/fillers_and_questions.xlsx   (conjoint_meaning flag)
 #
 # Output
-#  statistics/behavioral/{accuracy_by_subject,accuracy_by_condition,accuracy_by_item}.csv
+#  statistics/behavioral/{accuracy_by_subject,accuracy_by_condition,accuracy_by_item,
+#                         summary_by_subject,accuracy_conjoint}.csv
+#
+# Answer key: item 98 had its expected answers for Conditions A and B inverted in E-Prime, so the
+# correct responses are set here (A = 1, B = 5) and accuracy is recomputed as RESP == CRESP for all
+# questions. With this correction, participants 1-29 give exactly the values in the dissertation.
 #
 # See requirements_R.txt
 
@@ -14,19 +20,32 @@ library(readxl)
 library(dplyr)
 library(readr)
 
-SHEET    <- "behavioral_data"
 ITEM_COL <- "Sentence"
 OUTDIR   <- "statistics/behavioral"
 
-dat <- read_excel("../data/behavioral/behavioral_data.xlsx", sheet = SHEET)
+KEY_FIX <- tibble(Item = "98", Condition = c("a", "b"), CRESP_fixed = c(1, 5))
 
+COLS <- c("Subject", "Running", "Dur_Word_1", "Item", "Condition", "Sentence", "Emoji",
+          "Questions", "QuestionScreen.RESP", "QuestionScreen.CRESP")
+dat <- read_csv("../data/behavioral/full_merged_data.csv", col_select = all_of(COLS),
+                col_types = cols(.default = col_character()))
+
+# Real trials with a comprehension question (training trial excluded)
 q <- dat %>%
-  filter(!is.na(`QuestionScreen.ACC`)) %>%
+  filter(!is.na(Dur_Word_1), !(Running %in% "Training"),
+         !is.na(Questions), trimws(Questions) != "") %>%
   mutate(
     Subject   = as.integer(Subject),
     Condition = tolower(trimws(Condition)),
-    acc       = as.numeric(`QuestionScreen.ACC`)   # 1 = correct, 0 = wrong
-  )
+    Item      = as.character(as.integer(as.numeric(Item))),
+    RESP      = as.numeric(`QuestionScreen.RESP`),
+    CRESP     = as.numeric(`QuestionScreen.CRESP`)
+  ) %>%
+  left_join(KEY_FIX, by = c("Item", "Condition")) %>%
+  mutate(CRESP = coalesce(CRESP_fixed, CRESP),
+         acc   = as.numeric(RESP == CRESP))        # 1 = correct, 0 = wrong
+
+cat(sprintf("%d participants, %d questions\n", n_distinct(q$Subject), nrow(q)))
 
 dir.create(OUTDIR, recursive = TRUE, showWarnings = FALSE)
 
@@ -41,7 +60,7 @@ cat(sprintf("Per-subject accuracy:  M = %.0f%%, min = %.0f%%, SD = %.0f%%  | bel
             100*mean(acc_subj$accuracy), 100*min(acc_subj$accuracy), 100*sd(acc_subj$accuracy),
             { b <- acc_subj$Subject[acc_subj$accuracy < 0.85]; if (length(b)) paste(b, collapse=", ") else "none" }))
 
-# 2. Per condition  ->  a 279/299, b 276/302, c 278/298, fillers 832/870
+# 2. Per condition  ->  dissertation (participants 1-29): a 279/299, b 276/302, c 278/298, fillers 832/870
 acc_cond <- q %>%
   group_by(Condition) %>%
   summarise(n_questions = n(), n_correct = sum(acc), n_wrong = sum(acc == 0),

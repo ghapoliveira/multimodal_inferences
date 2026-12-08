@@ -38,11 +38,11 @@ exp2_eeg/
 │   │   ├── cluster_based/          cluster_based.ipynb — spatio-temporal permutation test
 │   │   └── rERP/                   regression ERP (Julia + R), with all its outputs
 │   ├── analysis_config.py          shared loader/helpers for grand_averages.ipynb and cluster_based.ipynb
-│   ├── behavioral_stats.r          behavioral_data.xlsx -> statistics/behavioral/ (question accuracy, e.g.)
+│   ├── behavioral_stats.r          full_merged_data.csv -> statistics/behavioral/ (question accuracy, e.g.)
 │   └── grand_averages.ipynb        grand averages + diff waves for all 3 configs
 │
 ├── data/                           
-│   ├── behavioral/                 full_merged_data.csv (E-Prime export), behavioral_data.xlsx
+│   ├── behavioral/                 full_merged_data.csv (E-Prime export)
 │   ├── eeg/participant_N/          raw .vhdr/.eeg/.vmrk + per-participant derivatives
 │ 
 ├── eprime/
@@ -149,5 +149,5 @@ This repository includes the group-level results (grand averages, cluster and rE
 
 ## Changelog
 
-- **Dec 2026** — Participants 30–39 added (stimuli shown on a 60 Hz monitor; participants 1–29 saw them at 165 Hz; the programmed durations, 400 and 1000 ms, are a whole number of frames at both rates — 24/60 frames at 60 Hz, 66/165 at 165 Hz — so the presentation durations were the same for both groups). Sync in `2_removing_artifacts.ipynb` rewritten: it compares the EEG only with the real trials (the training row has no trigger), requires an exact and unique match, ignores non-condition markers and trims extra triggers at the edges; results are identical for all previously processed participants. Comments about the training trigger corrected in notebooks 2 and 3; the printed ICA z-threshold now shows the value actually used. Notebook 3 now aligns events with the same exact, unique block match as notebook 2 (it previously accepted a 99% match; every participant already matched at 100%, with the same offsets). Comments clarified (trial timing in notebook 2, trigger codes in `config.py`); README corrections.
+- **Dec 2026** — Participants 30–39 added (stimuli shown on a 60 Hz monitor; participants 1–29 saw them at 165 Hz; the programmed durations, 400 and 1000 ms, are a whole number of frames at both rates — 24/60 frames at 60 Hz, 66/165 at 165 Hz — so the presentation durations were the same for both groups). Item 29 was presented with its Condition A and B trigger codes swapped: `3_segmenting_epochs.ipynb` now takes each epoch's condition from its behavioral label (checked against the norming materials), so these trials are no longer averaged into the wrong condition. `behavioral_stats.r` now reads `full_merged_data.csv` and applies the item 98 answer-key correction (Conditions A and B had their expected answers inverted) in code, instead of a manually corrected spreadsheet. `load_evokeds` checks that every condition holds the same participants. Item retention counts only recorded trials as expected (late starts). `prepare_rERP.ipynb` now skips the right folder name (`alternative_pipeline`). Sync in `2_removing_artifacts.ipynb` rewritten: it compares the EEG only with the real trials (the training row has no trigger), requires an exact and unique match, ignores non-condition markers and trims extra triggers at the edges; results are identical for all previously processed participants. Comments about the training trigger corrected in notebooks 2 and 3; the printed ICA z-threshold now shows the value actually used. Notebook 3 now aligns events with the same exact, unique block match as notebook 2 (it previously accepted a 99% match; every participant already matched at 100%, with the same offsets). Comments clarified (trial timing in notebook 2, trigger codes in `config.py`); README corrections.
 - **Aug 2026** — v1.0.0: code as used in the dissertation.
