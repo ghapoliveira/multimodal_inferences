@@ -68,7 +68,7 @@ def load_evokeds(config, verbose=False):
     data_files = list(EEG_DIR.glob(pipeline_glob(config, f"*{config['suffix']}")))
     data_files = natsorted([str(f) for f in data_files])
 
-    evokeds = {}
+    evokeds, ids = {}, {}
     for c in conditions:
         relevant = [
             f for f in data_files
@@ -79,8 +79,22 @@ def load_evokeds(config, verbose=False):
         if not relevant:
             print(f"⚠️ Warning: No files found for {c} in {config['name']}")
         evokeds[c] = [mne.read_evokeds(f)[0].set_montage("easycap-M1") for f in relevant]
+        ids[c] = [int(re.search(r"participant_(\d+)", Path(f).name).group(1)) for f in relevant]
         if verbose:
             print(f"{c} : {len(evokeds[c])} subjects loaded.")
+
+    # Integrity check: every condition must hold the same participants, in the same order, because
+    # compute_difference_waves pairs the conditions by position. A missing or duplicated file is an error.
+    ref = ids[conditions[0]]
+    if len(set(ref)) != len(ref):
+        raise ValueError(f"{config['name']}: duplicated participant(s) in {conditions[0]}")
+    for c in conditions[1:]:
+        if ids[c] != ref:
+            raise ValueError(f"{config['name']}: participants differ between {conditions[0]} and {c} "
+                             f"(missing in {c}: {sorted(set(ref) - set(ids[c]))}; "
+                             f"extra in {c}: {sorted(set(ids[c]) - set(ref))})")
+    if verbose:
+        print(f"Participants ({len(ref)}): {ref}")
     return evokeds
 
 def compute_difference_waves(evokeds):
