@@ -1,10 +1,10 @@
 [Object0]
-Name=QuestionT
+Name=SetupTraining
 WindowState=0
-Left=128
-Top=128
-Width=712
-Height=366
+Left=73
+Top=102
+Width=694
+Height=319
 [Object1]
-Name=FixationCross
+Name=Training
 WindowState=2

@@ -2,6 +2,8 @@
 #  Archived separately; empty skeleton kept via .gitkeep.
 #  exp1_norming/data/ is anonymized norming data and is committed (not ignored).
 
+articles
+.here
 exp2_eeg/data/**
 !exp2_eeg/data/
 !exp2_eeg/data/**/
@@ -45,6 +47,11 @@ _freeze/
 *.synctex.gz
 *.fls
 *.fdb_latexmk
+
+#  Local backups and E-Prime generated files
+
+exp2_eeg/preprocessing/_backups/
+exp2_eeg/eprime/*.ebs3
 
 #  Python / Jupyter
 

@@ -22,8 +22,8 @@ os.environ['QT_QPA_PLATFORM'] = 'offscreen'
 os.environ['MNE_BROWSER_BACKEND'] = 'matplotlib'
 
 # 1. Participants
-# range(1, 30) runs Participant 1 through 29
-participants = [f'participant_{i}' for i in range(1, 30)]
+# Rerun of Participants 36 and 37 after the sync fix
+participants = ['participant_36']
 
 # 2. Pipeline jobs (commenting and uncommenting here will change which pipeline is activated: 
 # running all will run all three pipelines — the normal one, the one without items 2, 61 and 62 and the baseline check)
